@@ -64,7 +64,12 @@ h2{font-size:52px;font-weight:800}
 .quote p{font-size:19px;line-height:1.5;color:var(--muted);font-style:italic}
 .photo{position:relative;justify-self:center}
 .photo .frame{width:470px;height:588px;border-radius:32px;overflow:hidden;position:relative;border:1px solid var(--line);box-shadow:0 40px 100px -30px rgba(37,99,235,.55)}
-.photo .frame img{width:100%;height:100%;object-fit:cover;object-position:center 12%}
+.photo .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%;opacity:0;transform:scale(1.04);transition:opacity 1.4s var(--ease),transform 6s linear}
+.photo .frame img.on{opacity:1;transform:scale(1)}
+.photo .frame img.eb{object-position:center 30%}
+.pdots{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:7px;z-index:2}
+.pdots i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.4);transition:all .4s}
+.pdots i.on{width:24px;background:#fff}
 .photo .frame:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,29,48,.75))}
 .photo .ring{position:absolute;inset:-26px;border-radius:44px;border:1px dashed rgba(59,130,246,.35);animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -73,7 +78,7 @@ h2{font-size:52px;font-weight:800}
 .chip .ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(22,163,74,.2);color:var(--ok-hi);font-size:19px}
 .chip.c1{left:-120px;top:70px;animation:float 6s ease-in-out infinite}
 .chip.c2{right:-36px;bottom:150px;animation:float 7s ease-in-out infinite reverse}
-.chip.c3{left:-70px;bottom:26px;padding:8px 14px 8px 8px;animation:float 8s ease-in-out infinite}
+.chip.c3{left:-70px;bottom:26px;animation:float 8s ease-in-out infinite}
 .chip.c3 img{width:46px;height:46px;border-radius:10px;object-fit:cover;object-position:center 20%}
 @keyframes float{50%{transform:translateY(-10px)}}
 
@@ -263,10 +268,10 @@ h2{font-size:52px;font-weight:800}
   </div>
   <div class="photo rv d2">
     <div class="ring"></div>
-    <div class="frame"><img src="img/matheus.webp" alt="Matheus Albuquerque" /></div>
+    <div class="frame" id="pframe"><img class="on" src="img/matheus.webp" alt="Matheus Albuquerque" /><img class="eb" src="img/matheus-eb.webp" alt="Matheus Albuquerque, Exército Brasileiro" /><div class="pdots"><i class="on"></i><i></i></div></div>
     <div class="chip card c1"><div class="ib"><i data-icon="network"></i></div><div><b>47</b><br>processos mapeados</div></div>
     <div class="chip card c2"><div class="ib"><i data-icon="gauge"></i></div><div><b>25</b><br>indicadores com meta</div></div>
-    <div class="chip card c3"><img src="img/matheus-exercito.webp" alt="" /><div>Exército Brasileiro<br><span style="color:var(--faint);font-size:13px">Divisão de TI · QG</span></div></div>
+    <div class="chip card c3"><div class="ib" style="background:rgba(37,99,235,.2);color:var(--primary-hi)"><i data-icon="shield"></i></div><div>Exército Brasileiro<br><span style="color:var(--faint);font-size:13px">Divisão de TI · QG</span></div></div>
   </div>
 </section>
 
@@ -566,6 +571,9 @@ h2{font-size:52px;font-weight:800}
   var tabs=[].slice.call(document.querySelectorAll('.tab')), screens=[].slice.call(document.querySelectorAll('.screen'));
   tabs.forEach(function(t,i){ t.onclick=function(){ tabs.forEach(function(x,k){x.classList.toggle('on',k===i); x.setAttribute('aria-selected',k===i)}); screens.forEach(function(s,k){s.classList.toggle('on',k===i)}); }; });
 
+  // carrossel de fotos
+  (function(){ var f=document.getElementById('pframe'); if(!f) return; var im=f.querySelectorAll('img'), d=f.querySelectorAll('.pdots i'), k=0;
+    setInterval(function(){ im[k].classList.remove('on'); d[k].classList.remove('on'); k=(k+1)%im.length; im[k].classList.add('on'); d[k].classList.add('on'); }, 4500); })();
   function fromHash(){ var n=parseInt((location.hash||'').slice(1),10); if(n>0&&n<=slides.length&&n-1!==cur) go(n-1); }
   window.addEventListener('hashchange',fromHash);
   var start = parseInt((location.hash||'').slice(1),10); go(start>0&&start<=slides.length ? start-1 : 0);
